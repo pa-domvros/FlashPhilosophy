@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Philosophy Question Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Georgia&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+        }
+        #questionDisplay, #vocabContainer {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .question-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .question-exit {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        .vocab-item {
+            animation: fadeIn 0.5s ease-in-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .btn-glow {
+            box-shadow: 0 0 10px rgba(218, 165, 32, 0.5), 0 0 20px rgba(218, 165, 32, 0.3);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(218, 165, 32, 0.8), 0 0 30px rgba(218, 165, 32, 0.5);
+            transform: scale(1.05);
+        }
+        .lang-toggle button.active {
+            color: #DAA520; /* goldenrod */
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-[#F5F5DC] text-[#8B4513] flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
+
+    <div class="w-full max-w-6xl text-center">
+        <!-- Language Toggle -->
+        <div class="lang-toggle absolute top-4 right-4 text-base text-[#6B4F4B]">
+            <button id="lang-en" onclick="setLanguage('en')" class="p-2 active">EN</button>
+            <span>/</span>
+            <button id="lang-gr" onclick="setLanguage('gr')" class="p-2">GR</button>
+        </div>
+
+        <header class="mb-8">
+            <h1 id="appTitle" class="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#DAA520] to-[#B8860B]">Flash Philosophy</h1>
+            <p id="appSubtitle" class="text-base text-gray-600 mt-2">Sparking Minds, One Question at a Time.</p>
+            <p class="text-sm text-gray-500 mt-2">Created: Panagiotis Domvros, English and Drama Teacher</p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-5 gap-6 w-full">
+            <!-- Question Section -->
+            <div class="md:col-span-3 bg-[#FDF5E6]/50 backdrop-blur-sm p-6 rounded-2xl border border-[#DAA520]/50 shadow-lg flex flex-col justify-between">
+                <div id="questionDisplay" class="flex items-center justify-center min-h-[180px]">
+                    <p id="questionText" class="text-xl sm:text-2xl font-medium text-[#6B4F4B]">Click the button to generate a question.</p>
+                </div>
+                <button id="showVocabBtn" onclick="showVocabulary()" class="hidden mt-4 w-full bg-[#B8860B] hover:bg-[#DAA520] text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105">
+                    <span id="showVocabBtnText">Show Vocabulary</span>
+                </button>
+            </div>
+
+            <!-- Vocabulary Section -->
+            <div id="vocabContainer" class="md:col-span-2 bg-[#FDF5E6]/50 backdrop-blur-sm p-6 rounded-2xl border border-[#DAA520]/50 shadow-lg hidden flex-col">
+                <h3 id="vocabTitle" class="text-xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-[#DAA520] to-[#B8860B]">Vocabulary</h3>
+                <ul id="vocabList" class="text-left space-y-1 text-base text-[#6B4F4B] overflow-y-auto">
+                </ul>
+            </div>
+        </main>
+
+        <footer class="mt-8 text-center text-sm text-[#6B4F4B]">
+             <button id="generateBtn" onclick="generateQuestion()" class="btn-glow mb-4 bg-[#DAA520] hover:bg-[#B8860B] text-white font-bold py-3 px-8 rounded-full text-base sm:text-lg transition-all duration-300 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span id="generateBtnText">Generate New Question</span>
+            </button>
+            <p>✨✍️ Devised by Panagiotis Domvros, English and Drama Teacher ✍️✨</p>
+        </footer>
+    </div>
+
+    <script>
+        const uiText = {
+            en: {
+                title: "Flash Philosophy",
+                subtitle: "Sparking Minds, One Question at a Time.",
+                initialPrompt: "Click the button to generate a question.",
+                generateButton: "Generate New Question",
+                showVocabButton: "Show Vocabulary",
+                vocabTitle: "Vocabulary"
+            },
+            gr: {
+                title: "Φιλοσοφία-Αστραπή",
+                subtitle: "Ξυπνώντας το Μυαλό, Μία Ερώτηση τη Φορά.",
+                initialPrompt: "Πατήστε το κουμπί για να δημιουργήσετε μια ερώτηση.",
+                generateButton: "Δημιουργία Νέας Ερώτησης",
+                showVocabButton: "Εμφάνιση Λεξιλογίου",
+                vocabTitle: "Λεξιλόγιο"
+            }
+        };
+
+        const questions = {
+            en: [
+                { q: "Is it more important to fit in with a group or be true to yourself?", v: ["conformity", "individuality", "peer pressure", "authenticity", "sense of belonging"] },
+                { q: "Should you always tell your parents the truth, even if it will get you in trouble?", v: ["absolute honesty", "white lie", "consequences", "trust", "breach of trust"] },
+                { q: "If your friend posts something online that you know is untrue, should you correct them publicly?", v: ["disinformation", "publicly vs. privately", "humiliation", "uphold the truth", "loyalty"] },
+                { q: "Is it fair to judge people based on their online profiles?", v: ["digital footprint", "first impression", "curated self", "superficial judgment", "online persona"] },
+                { q: "What is more important in a friendship: loyalty or honesty?", v: ["unconditional support", "brutal honesty", "constructive criticism", "betrayal", "dependability"] },
+                { q: "Is it ever acceptable to suddenly stop communicating with someone (ghosting)?", v: ["emotional impact", "lack of closure", "avoiding confrontation", "setting boundaries", "common courtesy"] },
+                { q: "Does having more followers on social media make a person more important?", v: ["vanity metrics", "social influence", "validation", "superficiality", "genuine connection"] },
+                { q: "Should schools block social media sites on their networks?", v: ["censorship", "distraction", "digital literacy", "access to information", "responsible use"] },
+                { q: "Is it more important to choose a career that makes a lot of money or one that you are passionate about?", v: ["financial stability", "job satisfaction", "personal fulfilment", "work-life balance", "intrinsic motivation"] },
+                { q: "Should students be required to do volunteer work to graduate?", v: ["mandatory volunteering", "civic duty", "altruism", "community engagement", "compulsory vs. voluntary"] },
+                { q: "Is a university degree necessary for success in life?", v: ["higher education", "vocational training", "life experience", "socioeconomic mobility", "alternative paths"] },
+                { q: "Should schools grade students on effort as well as on results?", v: ["meritocracy", "growth mindset", "objective assessment", "subjectivity", "intrinsic value"] },
+                { q: "Do celebrities have a responsibility to be good role models?", v: ["public figure", "influence", "scrutiny", "private life", "moral obligation"] },
+                { q: "Should we boycott products from companies that harm the environment?", v: ["consumer power", "ethical consumption", "corporate responsibility", "supply chain", "economic impact"] },
+                { q: "Is it fair that some people are born into wealth while others are born into poverty?", v: ["social inequality", "privilege", "merit", "distribution of wealth", "social mobility"] },
+                { q: "Should countries with high pollution levels pay a tax to the rest of the world?", v: ["climate justice", "environmental accountability", "global responsibility", "economic burden", "polluter pays principle"] },
+                { q: "Is it the government's responsibility to ensure everyone has a place to live?", v: ["social welfare", "basic human right", "taxpayer burden", "homelessness", "government intervention"] },
+                { q: "Should there be a maximum amount of money one person is allowed to earn?", v: ["wealth cap", "income inequality", "economic incentive", "redistribution", "financial ceiling"] },
+                { q: "If you could know the exact day you will die, would you want to know?", v: ["mortality", "existential dread", "living life to the fullest", "predestination", "uncertainty"] },
+                { q: "Is it ethical to use AI to create art or music?", v: ["creativity", "human expression", "copyright", "authenticity", "algorithmic art"] },
+                { q: "Should we be worried about robots taking over human jobs?", v: ["automation", "job displacement", "economic disruption", "technological unemployment", "reskilling"] },
+                { q: "Is online activism (like signing petitions) as effective as real-world protest?", v: ["slacktivism", "raising awareness", "tangible impact", "civil disobedience", "digital advocacy"] },
+                { q: "Should you have the 'right to be forgotten' online, meaning you can erase your past digital footprint?", v: ["data privacy", "public record", "reputation management", "freedom of information", "erasure"] },
+                { q: "Is it okay for parents to monitor their children's online activity without their knowledge?", v: ["privacy vs. safety", "surveillance", "trust", "parental responsibility", "digital boundaries"] },
+                { q: "Is it better to be a happy fool or a sad genius?", v: ["ignorance is bliss", "intellectual pursuit", "emotional well-being", "awareness", "the cost of knowledge"] },
+                { q: "Can a single person really make a difference in the world?", v: ["collective action", "ripple effect", "individual impact", "empowerment", "cynicism"] },
+                { q: "What is the difference between a good life and a successful life?", v: ["material success", "personal values", "fulfilment", "external validation", "inner peace"] },
+                { q: "Does everything happen for a reason?", v: ["fate", "coincidence", "causality", "determinism", "finding meaning"] },
+                { q: "Is it more important to question everything or to have faith?", v: ["scepticism", "belief system", "critical thinking", "certainty", "unquestioning faith"] },
+                { q: "If you could have one superpower, but it could only be used to help others, what would it be and why?", v: ["altruism", "humanitarianism", "greater good", "ethical use of power", "responsibility"] },
+                { q: "Is it better to give someone a gift they need or a gift they want?", v: ["practicality", "desire", "thoughtfulness", "utility", "emotional value"] },
+                { q: "If you could go back and give your younger self one piece of advice, what would it be?", v: ["hindsight", "personal growth", "regret", "self-reflection", "life lessons"] }
+            ],
+            gr: [
+                { q: "Είναι πιο σημαντικό να ταιριάζεις με την παρέα σου ή να είσαι ο εαυτός σου;", v: ["συμμόρφωση", "ατομικότητα", "πίεση από συνομηλίκους", "αυθεντικότητα", "αίσθημα του ανήκειν"] },
+                { q: "Πρέπει πάντα να λες στους γονείς σου την αλήθεια, ακόμα κι αν αυτό σε βάλει σε μπελάδες;", v: ["απόλυτη ειλικρίνεια", "αθώο ψέμα", "συνέπειες", "εμπιστοσύνη", "ρήξη εμπιστοσύνης"] },
+                { q: "Αν ο φίλος σου ανεβάσει κάτι ψεύτικο στο διαδίκτυο, πρέπει να τον διορθώσεις δημόσια;", v: ["παραπληροφόρηση", "δημόσια vs ιδιωτικά", "ταπείνωση", "υπεράσπιση της αλήθειας", "αφοσίωση"] },
+                { q: "Είναι δίκαιο να κρίνουμε τους ανθρώπους από τα προφίλ τους στα social media;", v: ["ψηφιακό αποτύπωμα", "πρώτη εντύπωση", "επιμελημένος εαυτός", "επιφανειακή κρίση", "διαδικτυακή περσόνα"] },
+                { q: "Τι είναι πιο σημαντικό σε μια φιλία: η αφοσίωση ή η ειλικρίνεια;", v: ["υποστήριξη άνευ όρων", "σκληρή ειλικρίνεια", "εποικοδομητική κριτική", "προδοσία", "αξιοπιστία"] },
+                { q: "Είναι ποτέ αποδεκτό να εξαφανιστείς από τη ζωή κάποιου χωρίς εξήγηση (ghosting);", v: ["συναισθηματικός αντίκτυπος", "έλλειψη κλεισίματος", "αποφυγή σύγκρουσης", "θέτοντας όρια", "κοινή ευγένεια"] },
+                { q: "Το να έχεις πολλούς followers σε κάνει πιο σημαντικό;", v: ["μετρήσεις ματαιοδοξίας", "κοινωνική επιρροή", "επικύρωση", "επιφανειακότητα", "γνήσια σύνδεση"] },
+                { q: "Πρέπει τα σχολεία να μπλοκάρουν την πρόσβαση στα social media;", v: ["λογοκρισία", "περισπασμός", "ψηφιακός γραμματισμός", "πρόσβαση στην πληροφορία", "υπεύθυνη χρήση"] },
+                { q: "Είναι πιο σημαντικό να διαλέξεις ένα επάγγελμα που βγάζει πολλά χρήματα ή ένα που αγαπάς;", v: ["οικονομική σταθερότητα", "ικανοποίηση από την εργασία", "προσωπική ολοκλήρωση", "ισορροπία εργασίας-ζωής", "εσωτερικό κίνητρο"] },
+                { q: "Θα έπρεπε οι μαθητές να είναι υποχρεωμένοι να κάνουν εθελοντική εργασία για να αποφοιτήσουν;", v: ["υποχρεωτικός εθελοντισμός", "καθήκον του πολίτη", "αλτρουισμός", "κοινωνική συμμετοχή", "υποχρεωτικό vs εθελοντικό"] },
+                { q: "Είναι το πτυχίο πανεπιστημίου απαραίτητο για την επιτυχία στη ζωή;", v: ["τριτοβάθμια εκπαίδευση", "επαγγελματική κατάρτιση", "εμπειρίες ζωής", "κοινωνικοοικονομική ανέλιξη", "εναλλακτικές διαδρομές"] },
+                { q: "Πρέπει τα σχολεία να βαθμολογούν τους μαθητές για την προσπάθεια όσο και για το αποτέλεσμα;", v: ["αξιοκρατία", "νοοτροπία ανάπτυξης", "αντικειμενική αξιολόγηση", "υποκειμενικότητα", "εγγενής αξία"] },
+                { q: "Είναι τα φροντιστήρια απαραίτητα για την επιτυχία στις Πανελλήνιες;", v: ["παραπαιδεία", "άνισες ευκαιρίες", "εκπαιδευτικό σύστημα", "πίεση", "αποστήθιση"] },
+                { q: "Έχουν οι διάσημοι την ευθύνη να είναι καλά πρότυπα για τους νέους;", v: ["δημόσιο πρόσωπο", "επιρροή", "δημόσιος έλεγχος", "ιδιωτική ζωή", "ηθική υποχρέωση"] },
+                { q: "Πρέπει να μποϊκοτάρουμε προϊόντα από εταιρείες που βλάπτουν το περιβάλλον;", v: ["καταναλωτική δύναμη", "ηθική κατανάλωση", "εταιρική ευθύνη", "αλυσίδα εφοδιασμού", "οικονομικός αντίκτυπος"] },
+                { q: "Είναι δίκαιο κάποιοι άνθρωποι να γεννιούνται πλούσιοι ενώ άλλοι φτωχοί;", v: ["κοινωνική ανισότητα", "προνόμιο", "αξία", "κατανομή του πλούτου", "κοινωνική κινητικότητα"] },
+                { q: "Είναι σωστό οι νέοι επιστήμονες να φεύγουν στο εξωτερικό για δουλειά (brain drain);", v: ["διαρροή εγκεφάλων", "ευκαιρίες καριέρας", "οικονομική κρίση", "πατριωτισμός", "επιστημονική κοινότητα"] },
+                { q: "Είναι ευθύνη του κράτους να εξασφαλίζει ότι όλοι οι πολίτες έχουν ένα σπίτι;", v: ["κοινωνική πρόνοια", "βασικό ανθρώπινο δικαίωμα", "φορολογικό βάρος", "αστεγία", "κρατική παρέμβαση"] },
+                { q: "Θα έπρεπε να υπάρχει ανώτατο όριο στα χρήματα που μπορεί να κερδίσει ένα άτομο;", v: ["πλαφόν πλούτου", "εισοδηματική ανισότητα", "οικονομικό κίνητρο", "αναδιανομή", "οικονομικό ταβάνι"] },
+                { q: "Αν μπορούσες να μάθεις την ακριβή ημέρα που θα πεθάνεις, θα ήθελες να ξέρεις;", v: ["θνητότητα", "υπαρξιακό άγχος", "ζώντας τη ζωή στο έπακρο", "πεπρωμένο", "αβεβαιότητα"] },
+                { q: "Είναι ηθικό να χρησιμοποιούμε τεχνητή νοημοσύνη για να δημιουργήσουμε τέχνη ή μουσική;", v: ["δημιουργικότητα", "ανθρώπινη έκφραση", "πνευματικά δικαιώματα", "αυθεντικότητα", "αλγοριθμική τέχνη"] },
+                { q: "Πρέπει να ανησυχούμε μήπως τα ρομπότ πάρουν τις δουλειές των ανθρώπων;", v: ["αυτοματοποίηση", "απώλεια θέσεων εργασίας", "οικονομική αναστάτωση", "τεχνολογική ανεργία", "επανεκπαίδευση"] },
+                { q: "Ο διαδικτυακός ακτιβισμός (π.χ. ένα story στο Instagram) είναι το ίδιο αποτελεσματικός με την πραγματική διαμαρτυρία;", v: ["καναπεδάτος ακτιβισμός", "ευαισθητοποίηση", "απτό αποτέλεσμα", "πολιτική ανυπακοή", "ψηφιακή υποστήριξη"] },
+                { q: "Θα έπρεπε να έχεις το «δικαίωμα στη λήθη», δηλαδή να μπορείς να σβήσεις το ψηφιακό σου παρελθόν;", v: ["απόρρητο δεδομένων", "δημόσιο αρχείο", "διαχείριση φήμης", "ελευθερία της πληροφορίας", "διαγραφή"] },
+                { q: "Είναι σωστό οι γονείς να ελέγχουν τα κινητά των παιδιών τους χωρίς να το ξέρουν;", v: ["ιδιωτικότητα vs ασφάλεια", "παρακολούθηση", "εμπιστοσύνη", "γονική ευθύνη", "ψηφιακά όρια"] },
+                { q: "Είναι καλύτερα να είσαι ένας ευτυχισμένος ανόητος ή ένας λυπημένος ιδιοφυής;", v: ["η άγνοια είναι ευτυχία", "πνευματική αναζήτηση", "συναισθηματική ευεξία", "επίγνωση", "το κόστος της γνώσης"] },
+                { q: "Μπορεί ένας μόνο άνθρωπος να κάνει πραγματικά τη διαφορά στον κόσμο;", v: ["συλλογική δράση", "φαινόμενο της πεταλούδας", "ατομικός αντίκτυπος", "ενδυνάμωση", "κυνισμός"] },
+                { q: "Ποια είναι η διαφορά μεταξύ μιας «καλής» ζωής και μιας «επιτυχημένης» ζωής;", v: ["υλική επιτυχία", "προσωπικές αξίες", "ολοκλήρωση", "εξωτερική επικύρωση", "εσωτερική γαλήνη"] },
+                { q: "Όλα γίνονται για κάποιο λόγο;", v: ["μοίρα", "σύμπτωση", "αιτιότητα", "ντετερμινισμός", "αναζήτηση νοήματος"] },
+                { q: "Είναι πιο σημαντικό να αμφισβητείς τα πάντα ή να έχεις πίστη σε κάτι;", v: ["σκεπτικισμός", "σύστημα πεποιθήσεων", "κριτική σκέψη", "βεβαιότητα", "τυφλή πίστη"] },
+                { q: "Αν μπορούσες να είχες μία υπερδύναμη, αλλά μόνο για να βοηθάς τους άλλους, ποια θα ήταν και γιατί;", v: ["αλτρουισμός", "ανθρωπισμός", "κοινό καλό", "ηθική χρήση της δύναμης", "ευθύνη"] },
+                { q: "Είναι καλύτερα να κάνεις σε κάποιον ένα δώρο που χρειάζεται ή ένα δώρο που θέλει;", v: ["πρακτικότητα", "επιθυμία", "ευαισθησία", "χρησιμότητα", "συναισθηματική αξία"] }
+            ]
+        };
+
+        let currentLanguage = 'en';
+        let lastQuestionIndex = -1;
+        let currentQuestionObject = null;
+        
+        const questionTextElement = document.getElementById('questionText');
+        const questionDisplayElement = document.getElementById('questionDisplay');
+        const vocabContainer = document.getElementById('vocabContainer');
+        const vocabList = document.getElementById('vocabList');
+        const showVocabBtn = document.getElementById('showVocabBtn');
+        
+        const appTitle = document.getElementById('appTitle');
+        const appSubtitle = document.getElementById('appSubtitle');
+        const generateBtnText = document.getElementById('generateBtnText');
+        const showVocabBtnText = document.getElementById('showVocabBtnText');
+        const vocabTitle = document.getElementById('vocabTitle');
+        const langEnBtn = document.getElementById('lang-en');
+        const langGrBtn = document.getElementById('lang-gr');
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            lastQuestionIndex = -1;
+            currentQuestionObject = null;
+            updateUI();
+            resetVocab();
+        }
+
+        function updateUI() {
+            const texts = uiText[currentLanguage];
+            appTitle.textContent = texts.title;
+            appSubtitle.textContent = texts.subtitle;
+            questionTextElement.textContent = texts.initialPrompt;
+            generateBtnText.textContent = texts.generateButton;
+            showVocabBtnText.textContent = texts.showVocabButton;
+            vocabTitle.textContent = texts.vocabTitle;
+
+            if (currentLanguage === 'en') {
+                langEnBtn.classList.add('active');
+                langGrBtn.classList.remove('active');
+            } else {
+                langGrBtn.classList.add('active');
+                langEnBtn.classList.remove('active');
+            }
+        }
+        
+        function resetVocab() {
+            vocabContainer.classList.add('hidden');
+            showVocabBtn.classList.add('hidden');
+            vocabList.innerHTML = '';
+        }
+
+        function generateQuestion() {
+            resetVocab();
+            const currentQuestions = questions[currentLanguage];
+            
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * currentQuestions.length);
+            } while (currentQuestions.length > 1 && randomIndex === lastQuestionIndex);
+            
+            lastQuestionIndex = randomIndex;
+            currentQuestionObject = currentQuestions[randomIndex];
+            const newQuestion = currentQuestionObject.q;
+
+            questionDisplayElement.classList.add('question-exit');
+
+            setTimeout(() => {
+                questionTextElement.textContent = newQuestion;
+                questionDisplayElement.classList.remove('question-exit');
+                questionDisplayElement.classList.add('question-enter');
+                showVocabBtn.classList.remove('hidden');
+
+                setTimeout(() => {
+                    questionDisplayElement.classList.remove('question-enter');
+                }, 500);
+            }, 500);
+        }
+
+        function showVocabulary() {
+            if (!currentQuestionObject) return;
+
+            vocabList.innerHTML = '';
+            currentQuestionObject.v.forEach((word, index) => {
+                const li = document.createElement('li');
+                li.textContent = word;
+                li.className = 'vocab-item';
+                li.style.animationDelay = `${index * 100}ms`;
+                vocabList.appendChild(li);
+            });
+
+            vocabContainer.classList.remove('hidden');
+            showVocabBtn.classList.add('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', updateUI);
+    </script>
+</body>
+</html>
